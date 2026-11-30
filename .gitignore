@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.idea/
+.vscode/
+
+# файлы, которые создаёт скрипт
+data/*
+!data/.gitkeep

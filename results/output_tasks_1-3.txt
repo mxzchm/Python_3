@@ -1,0 +1,112 @@
+ЗАДАЧА 1
+
+1.1 Тестовый DataFrame:
+   id   name  age     salary department   hiredate  is_active
+0   1  Alice   53  189608.45      Sales 2020-10-21       True
+1   2  Henry   60  191095.79    Finance 2015-09-27       True
+2   3  Grace   46  121121.17  Marketing 2023-02-14       True
+3   4    Eve   39   72647.03         HR 2024-09-15       True
+4   5    Eve   20  155684.93    Finance 2018-09-13       True
+Размер: (100000, 7)
+id                     int64
+name                     str
+age                    int64
+salary               float64
+department               str
+hiredate      datetime64[ns]
+is_active               bool
+dtype: object
+
+
+ЗАДАЧА 2
+
+2.1 Файлы сохранены: employees.csv (с индексом) и employees_noindex.csv (index=False)
+
+2.2 Столбцы файла с индексом: ['Unnamed: 0', 'id', 'name', 'age', 'salary', 'department', 'hiredate', 'is_active']
+Столбцы файла без индекса: ['id', 'name', 'age', 'salary', 'department', 'hiredate', 'is_active']
+
+Типы данных до записи и после чтения:
+               исходный df после read_csv
+id                   int64          int64
+name                   str            str
+age                  int64          int64
+salary             float64        float64
+department             str            str
+hiredate    datetime64[ns]            str
+is_active             bool           bool
+
+2.3 Размер с индексом:    5207484 байт
+Размер без индекса:       4618593 байт
+Разница: 588891 байт (11.3%)
+
+2.4 Время чтения CSV (лучшее из 3), сек:
+обычное чтение:              0.0535
+dtype:                       0.0534
+parse_dates:                 0.0665
+usecols (2 столбца):         0.0362
+dtype + parse_dates + usecols: 0.0578
+
+Типы при чтении с параметрами:
+id                     int64
+age                     int8
+salary               float64
+department          category
+hiredate      datetime64[us]
+dtype: object
+Память, МБ: обычное чтение = 18.27 | с параметрами = 2.48
+
+
+ЗАДАЧА 3
+
+3.1 DataFrame с вложенными столбцами:
+   id     name                    skills                                           contacts
+0   1    Alice             [Python, SQL]   {'email': 'alice@mail.ru', 'phone': '111-11-11'}
+1   2      Bob                   [Excel]     {'email': 'bob@mail.ru', 'phone': '222-22-22'}
+2   3  Charlie  [Python, Pandas, Docker]  {'email': 'charlie@mail.ru', 'phone': '333-33-...
+3   4    Diana            [SQL, Tableau]   {'email': 'diana@mail.ru', 'phone': '444-44-44'}
+
+3.2 Файлы сохранены в ориентациях: ['records', 'columns', 'index', 'split']
+
+3.3 Размеры файлов:
+records  435 байт
+columns  403 байт
+index    451 байт
+split    378 байт
+
+Структура файлов:
+
+records:
+[{"id":1,"name":"Alice","skills":["Python","SQL"],"contacts":{"email":"alice@mail.ru","phone":"111-11-11"}},{"id":2,"name":"Bob","skills":["Excel"],"contacts":{"email":"bob@mail.ru","phone":"222-22-22"}},{"id":3,"name":"Charlie","skills":["Python","Pandas","Docker"],"contacts":{"email":"charlie@mail.ru","phone":"333-33-33"}},{"id":4,"name":"Diana","skills":["SQL","Tableau"],"contacts":{"email":"diana@mail.ru","phone":"444-44-44"}}]
+
+columns:
+{"id":{"0":1,"1":2,"2":3,"3":4},"name":{"0":"Alice","1":"Bob","2":"Charlie","3":"Diana"},"skills":{"0":["Python","SQL"],"1":["Excel"],"2":["Python","Pandas","Docker"],"3":["SQL","Tableau"]},"contacts":{"0":{"email":"alice@mail.ru","phone":"111-11-11"},"1":{"email":"bob@mail.ru","phone":"222-22-22"},"2":{"email":"charlie@mail.ru","phone":"333-33-33"},"3":{"email":"diana@mail.ru","phone":"444-44-44"}}}
+
+index:
+{"0":{"id":1,"name":"Alice","skills":["Python","SQL"],"contacts":{"email":"alice@mail.ru","phone":"111-11-11"}},"1":{"id":2,"name":"Bob","skills":["Excel"],"contacts":{"email":"bob@mail.ru","phone":"222-22-22"}},"2":{"id":3,"name":"Charlie","skills":["Python","Pandas","Docker"],"contacts":{"email":"charlie@mail.ru","phone":"333-33-33"}},"3":{"id":4,"name":"Diana","skills":["SQL","Tableau"],"contacts":{"email":"diana@mail.ru","phone":"444-44-44"}}}
+
+split:
+{"columns":["id","name","skills","contacts"],"index":[0,1,2,3],"data":[[1,"Alice",["Python","SQL"],{"email":"alice@mail.ru","phone":"111-11-11"}],[2,"Bob",["Excel"],{"email":"bob@mail.ru","phone":"222-22-22"}],[3,"Charlie",["Python","Pandas","Docker"],{"email":"charlie@mail.ru","phone":"333-33-33"}],[4,"Diana",["SQL","Tableau"],{"email":"diana@mail.ru","phone":"444-44-44"}]]}
+
+3.4 Чтение JSON обратно через read_json:
+records  форма: (4, 4) | столбцы: ['id', 'name', 'skills', 'contacts']
+columns  форма: (4, 4) | столбцы: ['id', 'name', 'skills', 'contacts']
+index    форма: (4, 4) | столбцы: ['id', 'name', 'skills', 'contacts']
+split    форма: (4, 4) | столбцы: ['id', 'name', 'skills', 'contacts']
+
+json_normalize (вложенный словарь contacts разворачивается в столбцы):
+   id     name                    skills   contacts.email contacts.phone
+0   1    Alice             [Python, SQL]    alice@mail.ru      111-11-11
+1   2      Bob                   [Excel]      bob@mail.ru      222-22-22
+2   3  Charlie  [Python, Pandas, Docker]  charlie@mail.ru      333-33-33
+3   4    Diana            [SQL, Tableau]    diana@mail.ru      444-44-44
+
+json_normalize с record_path="skills" (по строке на каждый навык):
+     skill id     name
+0   Python  1    Alice
+1      SQL  1    Alice
+2    Excel  2      Bob
+3   Python  3  Charlie
+4   Pandas  3  Charlie
+5   Docker  3  Charlie
+6      SQL  4    Diana
+7  Tableau  4    Diana
